@@ -89,7 +89,6 @@ export const CreatePrescriptionInput = z.object({
 // Scheduled interaction with a patient.
 export const CreateAppointmentInput = z.object({
   patientId: UUID,
-  providerId: UUID,
   startDate: DateTimeLocal,
   endDate: DateTimeLocal.optional(),
   reason: z.string().optional(),

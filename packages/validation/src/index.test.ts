@@ -108,18 +108,13 @@ describe("CreatePrescriptionInput", () => {
 describe("CreateAppointmentInput", () => {
   const BASE = {
     patientId: "019010d8-5215-4a53-9d90-8b85b3f26034",
-    providerId: "019010d8-5215-4a53-9d90-8b85b3f26034",
     startDate: "2025-02-01T09:00",
   };
 
-  it("accepts a scheduled appointment", () => {
+  it("accepts an appointment without a client-supplied provider", () => {
     const result = CreateAppointmentInput.safeParse(BASE);
     expect(result.success).toBe(true);
-  });
-
-  it("rejects invalid provider UUID", () => {
-    const result = CreateAppointmentInput.safeParse({ ...BASE, providerId: "not-a-uuid" });
-    expect(result.success).toBe(false);
+    if (result.success) expect(result.data).not.toHaveProperty("providerId");
   });
 });
 

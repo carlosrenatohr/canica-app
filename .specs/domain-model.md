@@ -179,6 +179,10 @@ A scheduled interaction (visit) with a patient.
 - Reason / notes for reception
 - Links to a consultation when the visit occurs (optional until check-in)
 
+**Rules**
+
+- In the current appointment flow, the authenticated user is the provider; the API derives this identity from the session rather than accepting it from the client.
+
 **Statuses (illustrative)**
 
 - scheduled | confirmed | checked-in | completed | cancelled | no-show

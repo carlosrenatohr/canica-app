@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { ApiEnv, requirePermission, sessionMiddleware } from "./auth.middleware";
 import { Permission } from "@canica/auth";
+import { CreateAppointmentInput } from "@canica/validation";
 
 vi.mock("@canica/db/repos/permissions", () => ({
   getPermissionsForRole: vi.fn(),
@@ -65,11 +66,12 @@ function makeApp(session: any) {
 
   app.post("/appointments", requirePermission(Permission.APPOINTMENT_WRITE), async (c) => {
     const body = await c.req.json().catch(() => null);
-    if (!body?.patientId || !body?.providerId || !body?.startDate) {
-      return c.json({ error: "validation_failed" }, 400);
-    }
+    const parsed = CreateAppointmentInput.safeParse(body);
+    if (!parsed.success) return c.json({ error: "validation_failed" }, 400);
     const appointment = await appointmentsRepo.createAppointment(
-      c.var.db, c.var.actor.organizationId, body
+      c.var.db,
+      c.var.actor.organizationId,
+      { ...parsed.data, providerId: c.var.actor.userId }
     );
     await writeAudit(c.var.db, {
       organizationId: c.var.actor.organizationId,
@@ -102,11 +104,20 @@ function makeApp(session: any) {
 }
 
 const doctorSession = {
-  user: { id: "u1", name: "Dr. Test", email: "dr@test.com", organizationId: "org1", role: "doctor" },
+  user: {
+    id: "019010d8-5215-4a53-9d90-8b85b3f26034",
+    name: "Dr. Test",
+    email: "dr@test.com",
+    organizationId: "org1",
+    role: "doctor",
+  },
 };
 
 const sampleAppointment = {
-  id: "apt1", organizationId: "org1", patientId: "p1", providerId: "u1",
+  id: "019010d8-5215-4a53-9d90-8b85b3f26035",
+  organizationId: "org1",
+  patientId: "019010d8-5215-4a53-9d90-8b85b3f26036",
+  providerId: "019010d8-5215-4a53-9d90-8b85b3f26034",
   startDate: new Date("2026-03-15T10:00:00Z"), status: "scheduled" as const,
   createdAt: new Date(), updatedAt: new Date(),
 };
@@ -144,7 +155,7 @@ describe("Appointments routes", () => {
     const res = await app.request("/appointments/apt1");
     expect(res.status).toBe(200);
     const json = (await res.json()) as any;
-    expect(json.data.id).toBe("apt1");
+    expect(json.data.id).toBe(sampleAppointment.id);
   });
 
   it("GET /appointments/:id returns 404 when not found", async () => {
@@ -160,9 +171,21 @@ describe("Appointments routes", () => {
     const res = await app.request("/appointments", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ patientId: "p1", providerId: "u1", startDate: "2026-03-15T10:00:00Z" }),
+      body: JSON.stringify({
+        patientId: "019010d8-5215-4a53-9d90-8b85b3f26036",
+        providerId: "not-a-uuid",
+        startDate: "2026-03-15T10:00:00Z",
+      }),
     });
     expect(res.status).toBe(201);
+    expect(mockCreateAppointment).toHaveBeenCalledWith(
+      expect.anything(),
+      "org1",
+      expect.objectContaining({
+        patientId: "019010d8-5215-4a53-9d90-8b85b3f26036",
+        providerId: "019010d8-5215-4a53-9d90-8b85b3f26034",
+      })
+    );
     expect(mockWriteAudit).toHaveBeenCalled();
   });
 
@@ -171,7 +194,7 @@ describe("Appointments routes", () => {
     const res = await app.request("/appointments", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ patientId: "p1" }),
+      body: JSON.stringify({ patientId: "019010d8-5215-4a53-9d90-8b85b3f26036" }),
     });
     expect(res.status).toBe(400);
   });

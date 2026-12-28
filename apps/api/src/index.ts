@@ -38,7 +38,8 @@ const trustedOrigins = (process.env.TRUSTED_ORIGINS ?? "")
 const app = new Hono<ApiEnv>();
 
 app.use("*", async (c, next) => {
-  const db = createDb();
+  if (c.req.path === "/health") return next();
+  const db = createDb((c.env as Record<string, unknown>).DB as string | undefined);
   const auth = createAuth({ db, baseURL, trustedOrigins });
   c.set("db", db);
   c.set("auth", auth);
@@ -400,7 +401,7 @@ app.post("/appointments", requirePermission(Permission.APPOINTMENT_WRITE), async
   const appointment = await appointmentsRepo.createAppointment(
     c.var.db,
     c.var.actor.organizationId,
-    parsed.data
+    { ...parsed.data, providerId: c.var.actor.userId }
   );
   await writeAudit(c.var.db, {
     organizationId: c.var.actor.organizationId,
