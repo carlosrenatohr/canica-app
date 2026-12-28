@@ -69,7 +69,6 @@ export default function NewAppointmentPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         patientId: form.patientId,
-        providerId: session?.user?.id,
         startDate: form.startDate,
         endDate: form.endDate || undefined,
         reason: form.reason || undefined,

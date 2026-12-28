@@ -11,8 +11,17 @@
   "vars": {
     "API_BASE_URL": "https://canica-api.nativerse.workers.dev",
     "TRUSTED_ORIGINS": "https://canica.nativerse.workers.dev,http://localhost:3000,http://localhost:3001",
-    "SUPABASE_URL": "https://supabase.nativerse.dev",
+    "SUPABASE_URL": "https://rzohmiihkzuymvajkjes.supabase.co",
     "STORAGE_BUCKET": "attachments"
+  },
+  "hyperdrive": [
+    {
+      "binding": "DB",
+      "id": "51c88f6e6b9c431ea3c995c99c709cde"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/2 * * * *"]
   },
   "secrets": {
     "required": ["DATABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]
