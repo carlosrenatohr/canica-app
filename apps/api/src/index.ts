@@ -894,6 +894,81 @@ app.get("/audit", requirePermission(Permission.AUDIT_READ), async (c) => {
   return c.json({ data: logsWithActorNames });
 });
 
+const ASSIGNABLE_ROLES = [
+  "doctor",
+  "receptionist",
+  "administrator",
+  "superadmin",
+  "clinic-owner",
+  "specialist",
+  "assistant",
+] as const;
+
+type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
+
+app.get("/users", sessionMiddleware(), requirePermission(Permission.USER_MANAGE), async (c) => {
+  const rows = await c.var.db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      emailVerified: users.emailVerified,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(eq(users.organizationId, c.var.actor.organizationId));
+  return c.json({ data: rows });
+});
+
+app.patch(
+  "/users/:id/role",
+  sessionMiddleware(),
+  requirePermission(Permission.USER_MANAGE),
+  async (c) => {
+    const body = await c.req.json().catch(() => null) as { role?: string } | null;
+    const role = body?.role;
+    if (!role || !(ASSIGNABLE_ROLES as readonly string[]).includes(role)) {
+      return c.json({ error: "invalid_role", allowed: ASSIGNABLE_ROLES }, 400);
+    }
+    if (role === "superadmin" && c.var.actor.role !== "superadmin") {
+      return c.json({ error: "forbidden_role_escalation" }, 403);
+    }
+
+    const [updated] = await c.var.db
+      .update(users)
+      .set({ role: role as AssignableRole, updatedAt: new Date() })
+      .where(
+        and(
+          eq(users.id, c.req.param("id")),
+          eq(users.organizationId, c.var.actor.organizationId)
+        )
+      )
+      .returning({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        updatedAt: users.updatedAt,
+      });
+
+    if (!updated) return c.json({ error: "not_found" }, 404);
+
+    await writeAudit(c.var.db, {
+      organizationId: c.var.actor.organizationId,
+      actorId: c.var.actor.userId,
+      action: "user.role_change",
+      targetEntity: "user",
+      targetId: updated.id,
+      summary: `Role updated to ${updated.role}`,
+      ip: c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip"),
+      userAgent: c.req.header("user-agent"),
+    });
+
+    return c.json({ data: updated });
+  }
+);
+
 app.onError((err, c) => {
   console.error("UNHANDLED", String(err), err?.stack);
   const msg = err?.message ?? "Internal Server Error";
