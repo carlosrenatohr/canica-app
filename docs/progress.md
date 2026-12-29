@@ -28,7 +28,7 @@ Status is updated after each verified milestone.
 | M12 | Consultations, diagnoses, prescriptions | verified | M12B (PR #6) + M12A (PR #8) + M12C (PR #9) merged; repos tipados, 8 endpoints REST, UI; `pnpm typecheck` green |
 | M13 | Medical record timeline | verified | PR #10 merged; `getPatientTimeline` + `GET /patients/:id/timeline` + página timeline; typecheck green |
 | M14 | Appointments and reminders | verified (parcial) | PR #11 merged; provider identity derived from authenticated session; `pnpm typecheck`, `pnpm test` (32/32), and web build pass; e2e blocked (`E2E_EMAIL` / `E2E_PASSWORD` unset); **reminders pendiente** (ver backlog) |
-| M15 | PDF export | verified (parcial) | PR #12 merged; export consulta PDF + audit + botón UI; **falta: prescripción, persistir fila document_exports** (ver backlog) |
+| M15 | PDF export | verified (parcial) | PR #12 merged; export consulta PDF + persistencia `document_exports` + `GET /document-exports` + audit + botón UI; **falta: PDF prescripción** (ver backlog) |
 | M16 | Audit log UI and filters | verified (parcial) | PR #13 merged; `listAuditLogs` + `GET /audit` (AUDIT_READ) + página `/audit`; **falta: eventos login/logout** (ver backlog) |
 | M17 | AI package, stub provider, documentation agents | planned | provider contract tests + approval flow e2e |
 | M18 | UI/UX Refresh (audit 2026-08-10) | in-progress | Phases 0–9 verified/done; Phase 10 in progress — ver [`docs/ui-ux-refresh-progress.md`](./ui-ux-refresh-progress.md) |
