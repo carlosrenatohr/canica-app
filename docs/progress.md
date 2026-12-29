@@ -29,7 +29,7 @@ Status is updated after each verified milestone.
 | M13 | Medical record timeline | verified | PR #10 merged; `getPatientTimeline` + `GET /patients/:id/timeline` + página timeline; typecheck green |
 | M14 | Appointments and reminders | verified (parcial) | PR #11 merged + `POST /appointments/:id/remind` stub con audit (`#33`); **falta: link cita → consulta** (ver backlog) |
 | M15 | PDF export | verified | PR #12 merged + export prescripción PDF + persistencia `document_exports` + `GET /document-exports` + audit (`#33`) |
-| M16 | Audit log UI and filters | verified (parcial) | PR #13 merged; `listAuditLogs` + `GET /audit` (AUDIT_READ) + página `/audit`; **falta: eventos login/logout** (ver backlog) |
+| M16 | Audit log UI and filters | verified | PR #13 merged + audit `auth.login`, `auth.logout` y log sanitizado de failed login (`#34`) |
 | M17 | AI package, stub provider, documentation agents | planned | provider contract tests + approval flow e2e |
 | M18 | UI/UX Refresh (audit 2026-08-10) | in-progress | Phases 0–9 verified/done; Phase 10 in progress — ver [`docs/ui-ux-refresh-progress.md`](./ui-ux-refresh-progress.md) |
 
