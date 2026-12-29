@@ -89,7 +89,7 @@ async function seed() {
   for (const p of patients) {
     await sql`
       INSERT INTO patients (organization_id, first_name, last_name, sex, birth_date, phone, archived)
-      VALUES (
+      SELECT
         ${orgId}::uuid,
         ${p.first},
         ${p.last},
@@ -97,6 +97,12 @@ async function seed() {
         ${p.birth}::timestamptz,
         ${p.phone},
         false
+      WHERE NOT EXISTS (
+        SELECT 1 FROM patients
+        WHERE organization_id = ${orgId}::uuid
+          AND first_name = ${p.first}
+          AND last_name = ${p.last}
+          AND birth_date = ${p.birth}::timestamptz
       )
     `;
   }

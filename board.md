@@ -73,8 +73,8 @@ board es el plan de trabajo (incluye investigación y no-código).
 | Q1 | Playwright MCP: fix browser (MCP espera Chrome de marca; apuntar `--executable-path` a Chromium bundled + reiniciar sesión) | `docs/how-to/development.md` | `feat/phase9-10-a11y` | ✅ Done (path documentado: `chromium-1255/chrome-linux64/chrome`) | #33 |
 | Q2 | E2E suite: verificar Playwright funciona + armar suite completa de flows clave (login, pacientes, consultas, timeline, citas, PDF, audit) | `docs/development-plan.md` (verification policy) | — | 📋 Backlog | — |
 | Q3 | Tests automatizados M12–M16 (unit repos + integración API) — hoy solo typecheck | `docs/development-plan.md` | — | 📋 Backlog | — |
-| Q4 | Seed idempotente: hoy los pacientes se duplican en cada corrida (sin `ON CONFLICT` en pacientes) | `packages/db/src/seed.ts` | — | 📋 Backlog | — |
-| Q5 | Remove `ORG_ID` fallback (API ya no lo lee; limpiar `.env` + docs) | `docs/how-to/development.md` | — | 📋 Backlog | — |
+| Q4 | Seed idempotente: hoy los pacientes se duplican en cada corrida (sin `ON CONFLICT` en pacientes) | `packages/db/src/seed.ts` | `chore/q4-q5-seed-org-id` | ✅ Done (`WHERE NOT EXISTS`) | — |
+| Q5 | Remove `ORG_ID` fallback (API ya no lo lee; limpiar `.env` + docs) | `docs/how-to/development.md` | `chore/q4-q5-seed-org-id` | ✅ Done (removido de docs) | — |
 | Q6 | Lint `@canica/api` y `@canica/config`: script falla ("all files ignored") — decidir config por paquete o dropear | `docs/backlog.md` | `feat/phase9-10-a11y` | ✅ Done (`--no-error-on-unmatched-pattern`) | — |
 
 ## UI/UX Refresh (audit 2026-08-10)

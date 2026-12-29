@@ -80,7 +80,6 @@ Edit the **repo-root `.env`** (gitignored; template in `.env.example`):
 DATABASE_URL="postgresql://postgres.<PROJECT_REF>:<DB_PASSWORD>@aws-0-<REGION>.pooler.supabase.com:6543/postgres"
 SUPABASE_URL="https://<PROJECT_REF>.supabase.co"
 SUPABASE_ANON_KEY="<PUBLIC_ANON_KEY>"
-ORG_ID="<uuid>"
 ```
 
 Full steps in [`how-to/database.md`](./database.md). Never commit `.env`.
