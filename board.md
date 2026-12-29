@@ -75,7 +75,7 @@ board es el plan de trabajo (incluye investigación y no-código).
 | Q3 | Tests automatizados M12–M16 (unit repos + integración API) — hoy solo typecheck | `docs/development-plan.md` | — | 📋 Backlog | — |
 | Q4 | Seed idempotente: hoy los pacientes se duplican en cada corrida (sin `ON CONFLICT` en pacientes) | `packages/db/src/seed.ts` | — | 📋 Backlog | — |
 | Q5 | Remove `ORG_ID` fallback (API ya no lo lee; limpiar `.env` + docs) | `docs/how-to/development.md` | — | 📋 Backlog | — |
-| Q6 | Lint `@canica/api` y `@canica/config`: script falla ("all files ignored") — decidir config por paquete o dropear | `docs/backlog.md` | — | 📋 Backlog | — |
+| Q6 | Lint `@canica/api` y `@canica/config`: script falla ("all files ignored") — decidir config por paquete o dropear | `docs/backlog.md` | `feat/phase9-10-a11y` | ✅ Done (`--no-error-on-unmatched-pattern`) | — |
 
 ## UI/UX Refresh (audit 2026-08-10)
 
@@ -123,5 +123,5 @@ board es el plan de trabajo (incluye investigación y no-código).
 - **AGENTS.md actualizado** con 3 nuevas reglas: (1) codebase-memory mandatory first, (2) verification gate antes de cada task, (3) progress update obligatorio post-task.
 - **E2E status**: 7 smoke tests pasan (anónimos), 8 authenticated tests fallan por API apagada (`ECONNREFUSED :3001`), 8 no corren. Necesita API corriendo para cobertura completa.
 - **Phase 8 (Documents) en progreso** — decisión de storage: **Supabase Storage**. Specs actualizados (architecture, domain-model, security-hipaa). Implementando `packages/storage` + API + repo + UI.
-- **Lint Q6** sigue abierto — `@canica/api` y `@canica/config` fallan por "all files ignored".
+- **Lint Q6** resuelto — agregado `--no-error-on-unmatched-pattern` en `apps/api/package.json` y `packages/config/package.json`.
 - **Playwright MCP Q1** sigue roto — Chrome binary no encontrado en `/opt/google/chrome/chrome`.

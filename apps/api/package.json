@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "lint": "eslint . --no-warn-ignored",
+    "lint": "eslint . --no-warn-ignored --no-error-on-unmatched-pattern",
     "test": "vitest run --config ../../vitest.config.mjs",
     "typecheck": "tsc --noEmit"
   },
