@@ -30,9 +30,9 @@ once the MVP loop is complete.
 - [x] **Audit login / failed-login / logout** — `/api/auth/*` en `apps/api/src/index.ts`
       escribe `auth.login` y `auth.logout` en `audit_logs` (best-effort) y registra
       `AUTH_FAILED_LOGIN` sanitizado (sin email/password) cuando falla el sign-in.
-- [ ] **Admin endpoint for role changes** — roles are currently seed/data-only.
-      `user:manage` permission exists but no route uses it. Needs an admin
-      "update user role" endpoint (invite/role management).
+- [x] **Admin endpoint for role changes** — added `GET /users` and
+      `PATCH /users/:id/role` (org-scoped, protected by `USER_MANAGE`, blocks
+      non-`superadmin` escalation, audited as `user.role_change`). UI pending.
 - [x] **Lint failing for `@canica/api` and `@canica/config`** — resolved with
       `--no-error-on-unmatched-pattern` in both `package.json` lint scripts
       (root `eslint.config.mjs` intentionally ignores `**/*.ts`, validated by `tsc`).
