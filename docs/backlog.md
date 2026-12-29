@@ -38,8 +38,8 @@ once the MVP loop is complete.
       (root `eslint.config.mjs` intentionally ignores `**/*.ts`, validated by `tsc`).
 - [ ] **M7 GraphQL unpark** — duplicate `graphql@16/17` module issue; see
       `docs/how-to/graphql-known-issue.md`. Resuming GraphQL is tracked with M7.
-- [ ] **Remove `ORG_ID` dev fallback** — `.env` still has `ORG_ID`; the API no
-      longer reads it (session actor is authoritative). Clean up env + docs.
+- [x] **Remove `ORG_ID` dev fallback** — removed from `docs/how-to/development.md`
+      (API reads `organizationId` from the authenticated session).
 - [ ] **Audit tests for cross-org access** — org-scoping is verified manually and
       by repo shape; add automated cross-org denial tests once a DB test harness
       exists (currently unit tests mock the DB).
