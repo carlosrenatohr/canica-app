@@ -27,9 +27,9 @@ once the MVP loop is complete.
 - [x] **M15 persistir `document_exports`** — `POST /consultations/:id/export/pdf`
       ahora inserta la fila en `document_exports` y expone `GET /document-exports`
       (org-scoped, protegido con `CONSULTATION_READ`).
-- [ ] **Audit login / failed-login / logout** — no yet written to `audit_logs`.
-      Planned hook point is Better Auth `hooks.after`; needs DB access inside
-      `packages/auth`. See `docs/how-to/auth.md` → Known gaps. Target M16 (still open).
+- [x] **Audit login / failed-login / logout** — `/api/auth/*` en `apps/api/src/index.ts`
+      escribe `auth.login` y `auth.logout` en `audit_logs` (best-effort) y registra
+      `AUTH_FAILED_LOGIN` sanitizado (sin email/password) cuando falla el sign-in.
 - [ ] **Admin endpoint for role changes** — roles are currently seed/data-only.
       `user:manage` permission exists but no route uses it. Needs an admin
       "update user role" endpoint (invite/role management).
