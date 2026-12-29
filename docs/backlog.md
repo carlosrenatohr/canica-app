@@ -18,11 +18,12 @@ once the MVP loop is complete.
       + smoke manual. Falta: unit tests de repos/lógica, tests de integración API y
       Playwright e2e de los flujos clave (encuentro clínico, timeline, citas, descarga PDF,
       acceso a auditoría). Exigido por la regla de completitud de módulo.
-- [ ] **M14 reminders** — el milestone pedía "Reminder abstraction with email stub";
-      se implementó el ciclo de citas pero no la capa de recordatorios.
+- [x] **M14 reminders** — agregado `POST /appointments/:id/remind` (stub email +
+      audit `appointment.remind`, protegido con `APPOINTMENT_WRITE`, org-scoped).
 - [ ] **M14 visit-to-consultation link** — crear consulta desde una cita; no implementado.
-- [ ] **M15 prescription export** — el milestone pedía "Prescription export" además del de
-      consulta; solo existe `POST /consultations/:id/export/pdf`.
+- [x] **M15 prescription export** — agregado
+      `POST /consultations/:id/prescriptions/export/pdf` (genera PDF de receta,
+      persiste fila en `document_exports` y escribe audit `document.export`).
 - [x] **M15 persistir `document_exports`** — `POST /consultations/:id/export/pdf`
       ahora inserta la fila en `document_exports` y expone `GET /document-exports`
       (org-scoped, protegido con `CONSULTATION_READ`).
