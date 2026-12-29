@@ -49,13 +49,16 @@ pnpm exec playwright install chromium
 
 Restart OpenCode after changing MCP configuration. MCP tools load only when OpenCode starts.
 
-**Known issue (Chrome channel):** the MCP config passes `BROWSER=chromium`, which
-`@playwright/mcp` resolves as the `chrome` channel → it looks for the branded
-Chrome at `/opt/google/chrome/chrome`. That binary is not installed (Playwright
-bundled Chromium is), so the browser fails to launch with
-"Chromium distribution 'chrome' is not found". Fix: point the MCP at the bundled
-Chromium with `--executable-path <path>` and restart the OpenCode session. Tracked
-in `board.md` → Q1.
+**Known issue (Chrome channel — Q1 resolved path):** the MCP config passes
+`BROWSER=chromium`, which `@playwright/mcp` resolves as the `chrome` channel →
+it looks for branded Chrome at `/opt/google/chrome/chrome` (not installed).
+Point the MCP at Playwright's bundled Chromium instead:
+
+```text
+--executable-path /home/renato/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome
+```
+
+Then restart the MCP/editor session. Tracked in `board.md` → Q1.
 
 ## Local Supabase
 

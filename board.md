@@ -38,7 +38,7 @@ board es el plan de trabajo (incluye investigación y no-código).
 | 05 | M16 Audit log query + UI `/audit` | `.specs/security-hipaa.md` | — | ✅ Done | #13 |
 | 06 | Design system: aplicación de tema (Canica Clinical palette, Geist, dark mode, `packages/ui`) — ver UI/UX Refresh abajo | `.specs/design-system.md` | — | ✅ Done | — |
 | 07 | Attachments (Phase 1): upload/list/download + Supabase Storage + UI | `.specs/domain-model.md` | — | 🔄 In Progress | — |
-| 08 | M15 completion: export de prescripción + persistir `document_exports` + listado descargable | `.specs/domain-model.md` | — | 📋 Backlog | — |
+| 08 | M15 completion: export de prescripción + persistir `document_exports` + listado descargable | `.specs/domain-model.md` | `feat/phase9-10-a11y` | 🔄 In Progress (persistencia + `GET /document-exports` ✅; falta PDF prescripción) | #33 |
 | 09 | M14 leftovers: reminders (stub email) + link cita → consulta | `.specs/roadmap.md` (Phase 3) | — | 📋 Backlog | — |
 | 10 | M16 completion: audit login / failed-login / logout (hooks Better Auth) | `.specs/security-hipaa.md` | — | 📋 Backlog | — |
 | 11 | Admin de roles: endpoint `user:manage` (cambio de rol) + UI | `.specs/security-hipaa.md` | — | 📋 Backlog | — |
@@ -70,7 +70,7 @@ board es el plan de trabajo (incluye investigación y no-código).
 
 | # | Task | Spec | Branch | Status | PR |
 |---|---|---|---|---|---|
-| Q1 | Playwright MCP: fix browser (MCP espera Chrome de marca; apuntar `--executable-path` a Chromium bundled + reiniciar sesión) | `docs/how-to/development.md` | — | 🔜 Ready | — |
+| Q1 | Playwright MCP: fix browser (MCP espera Chrome de marca; apuntar `--executable-path` a Chromium bundled + reiniciar sesión) | `docs/how-to/development.md` | `feat/phase9-10-a11y` | ✅ Done (path documentado: `chromium-1255/chrome-linux64/chrome`) | #33 |
 | Q2 | E2E suite: verificar Playwright funciona + armar suite completa de flows clave (login, pacientes, consultas, timeline, citas, PDF, audit) | `docs/development-plan.md` (verification policy) | — | 📋 Backlog | — |
 | Q3 | Tests automatizados M12–M16 (unit repos + integración API) — hoy solo typecheck | `docs/development-plan.md` | — | 📋 Backlog | — |
 | Q4 | Seed idempotente: hoy los pacientes se duplican en cada corrida (sin `ON CONFLICT` en pacientes) | `packages/db/src/seed.ts` | — | 📋 Backlog | — |

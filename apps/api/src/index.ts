@@ -493,12 +493,24 @@ app.post("/consultations/:id/export/pdf", requirePermission(Permission.CONSULTAT
   }
 
   const pdfBytes = await pdfDoc.save();
+  const exportRow = await documentExportsRepo.createDocumentExport(
+    c.var.db,
+    c.var.actor.organizationId,
+    {
+      type: "consultation_summary",
+      sourceEntity: "consultation",
+      sourceId: consultation.id,
+      generatedBy: c.var.actor.userId,
+      path: `inline://consulta-${consultation.id}.pdf`,
+      sizeBytes: pdfBytes.length,
+    }
+  );
   await writeAudit(c.var.db, {
     organizationId: c.var.actor.organizationId,
     actorId: c.var.actor.userId,
     action: "document.export",
     targetEntity: "document_export",
-    targetId: consultation.id,
+    targetId: exportRow?.id ?? consultation.id,
     ip: c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip"),
     userAgent: c.req.header("user-agent"),
   });
@@ -510,6 +522,14 @@ app.post("/consultations/:id/export/pdf", requirePermission(Permission.CONSULTAT
       "Content-Disposition": `inline; filename="consulta-${consultation.id}.pdf"`,
     },
   });
+});
+
+app.get("/document-exports", requirePermission(Permission.CONSULTATION_READ), async (c) => {
+  const exportsList = await documentExportsRepo.listDocumentExports(
+    c.var.db,
+    c.var.actor.organizationId
+  );
+  return c.json({ data: exportsList });
 });
 
 // ---- Attachments (Phase 8: Documents with Supabase Storage) ----

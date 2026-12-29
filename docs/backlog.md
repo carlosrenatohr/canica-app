@@ -23,9 +23,9 @@ once the MVP loop is complete.
 - [ ] **M14 visit-to-consultation link** — crear consulta desde una cita; no implementado.
 - [ ] **M15 prescription export** — el milestone pedía "Prescription export" además del de
       consulta; solo existe `POST /consultations/:id/export/pdf`.
-- [ ] **M15 persistir `document_exports`** — el repo `createDocumentExport` existe pero el
-      endpoint de export no inserta la fila (solo audita). Faltan metadata, storage pointer
-      y un listado de exports descargables.
+- [x] **M15 persistir `document_exports`** — `POST /consultations/:id/export/pdf`
+      ahora inserta la fila en `document_exports` y expone `GET /document-exports`
+      (org-scoped, protegido con `CONSULTATION_READ`).
 - [ ] **Audit login / failed-login / logout** — no yet written to `audit_logs`.
       Planned hook point is Better Auth `hooks.after`; needs DB access inside
       `packages/auth`. See `docs/how-to/auth.md` → Known gaps. Target M16 (still open).
