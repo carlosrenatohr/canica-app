@@ -32,10 +32,9 @@ once the MVP loop is complete.
 - [ ] **Admin endpoint for role changes** — roles are currently seed/data-only.
       `user:manage` permission exists but no route uses it. Needs an admin
       "update user role" endpoint (invite/role management).
-- [ ] **Lint failing for `@canica/api` and `@canica/config`** — pre-existing:
-      root `eslint.config` ignores `**/*.ts` by design (TS validated by tsc), so
-      those packages' `lint` scripts error with "all files ignored". Not caused by
-      M9. Decide: per-package eslint config for TS or drop the script.
+- [x] **Lint failing for `@canica/api` and `@canica/config`** — resolved with
+      `--no-error-on-unmatched-pattern` in both `package.json` lint scripts
+      (root `eslint.config.mjs` intentionally ignores `**/*.ts`, validated by `tsc`).
 - [ ] **M7 GraphQL unpark** — duplicate `graphql@16/17` module issue; see
       `docs/how-to/graphql-known-issue.md`. Resuming GraphQL is tracked with M7.
 - [ ] **Remove `ORG_ID` dev fallback** — `.env` still has `ORG_ID`; the API no
@@ -71,14 +70,15 @@ once the MVP loop is complete.
 > Fuente: `docs/audits/2026-08-10-ui-ux/260810_CANICA_UI_UX_AUDIT_AND_ACTION_PLAN.md`  
 > Tracker: `docs/ui-ux-refresh-progress.md`
 
-### Phase 8 — Patient documents (blocked)
+### Phase 8 — Patient documents (done)
 
-- [ ] **Storage contract decision** — Supabase Storage vs R2 vs otro. Requiere gate humano.
-- [ ] **Attachment API endpoints** — upload, list, signed URL, delete. No existen en `apps/api`.
-- [ ] **Attachment repository** — `packages/db` tiene schema `attachments` pero no repo functions.
-- [ ] **Audit events** — `attachment.upload`, `attachment.read`, `attachment.delete` no existen.
-- [ ] **Documents UI** — `apps/web/app/(dashboard)/patients/[id]/documents/page.tsx` no existe.
-- [ ] **Spec changes** — `.specs/domain-model.md`, `.specs/security-hipaa.md`, `.specs/architecture.md` necesitan update antes de implementar.
+- [x] **Storage contract decision** — Supabase Storage (same project as DB).
+- [x] **Attachment API endpoints** — upload, list, signed URL, delete in `apps/api`.
+- [x] **Attachment repository** — org-scoped CRUD in `packages/db`.
+- [x] **Audit events** — `attachment.upload`, `attachment.read`, `attachment.delete`.
+- [x] **Documents UI** — `apps/web/app/(dashboard)/patients/[id]/documents/page.tsx` (PR #29).
+- [x] **Spec changes** — `.specs/domain-model.md`, `.specs/security-hipaa.md`, `.specs/architecture.md`.
+- [x] **E2E tests** — flow de documentos (PR #30).
 
 ### Phase 9 — Responsive + accessibility (in progress)
 

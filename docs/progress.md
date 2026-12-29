@@ -31,7 +31,7 @@ Status is updated after each verified milestone.
 | M15 | PDF export | verified (parcial) | PR #12 merged; export consulta PDF + audit + botón UI; **falta: prescripción, persistir fila document_exports** (ver backlog) |
 | M16 | Audit log UI and filters | verified (parcial) | PR #13 merged; `listAuditLogs` + `GET /audit` (AUDIT_READ) + página `/audit`; **falta: eventos login/logout** (ver backlog) |
 | M17 | AI package, stub provider, documentation agents | planned | provider contract tests + approval flow e2e |
-| M18 | UI/UX Refresh (audit 2026-08-10) | in-progress | Phases 0–7 verified; Phase 8 blocked; Phases 9–10 in progress/planned — ver [`docs/ui-ux-refresh-progress.md`](./ui-ux-refresh-progress.md) |
+| M18 | UI/UX Refresh (audit 2026-08-10) | in-progress | Phases 0–9 verified/done; Phase 10 in progress — ver [`docs/ui-ux-refresh-progress.md`](./ui-ux-refresh-progress.md) |
 
 ### M18 — UI/UX Refresh phase status
 
@@ -47,9 +47,9 @@ Plan aprobado: `docs/audits/2026-08-10-ui-ux/260810_CANICA_UI_UX_AUDIT_AND_ACTIO
 | 5 | Forms + patient workflows | verified | PatientForm compartido (create/edit), FormField, validación accesible |
 | 6 | Dashboard, lists, clinical detail, audit | verified | summary endpoint, paginación, search debounce, actor resolution, appointment detail |
 | 7 | Settings + account experience | verified | `/settings`, theme persistence, profile/session info |
-| 8 | Patient documents + storage | blocked | requiere contract gate (storage decision, signed URLs, audit events) |
-| 9 | Responsive + accessibility hardening | in-progress | touch targets, contrast, aria-live, keyboard nav, confirm dialog |
-| 10 | Visual polish + regression closure | planned | visual snapshots light/dark, spacing, animation polish |
+| 8 | Patient documents + storage | verified | Supabase Storage, repo, API, audit, UI (PR #29), E2E 8.7 (PR #30) |
+| 9 | Responsive + accessibility hardening | verified | cards en listas/tablas, reduced-motion, contraste, focus tokens, `ConfirmDialog` accesible |
+| 10 | Visual polish + regression closure | in-progress | `visual-regression.spec.ts` agregado; pendiente generar baseline con navegador |
 
 **Verification (2026-08-25):** `pnpm typecheck` ✅ · `pnpm test` 19/19 ✅ · `pnpm build` ✅ (19 rutas) · `pnpm e2e` 7/15 passed (8 failed: API apagada, 8 skipped)
 
