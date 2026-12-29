@@ -493,12 +493,24 @@ app.post("/consultations/:id/export/pdf", requirePermission(Permission.CONSULTAT
   }
 
   const pdfBytes = await pdfDoc.save();
+  const exportRow = await documentExportsRepo.createDocumentExport(
+    c.var.db,
+    c.var.actor.organizationId,
+    {
+      type: "consultation_summary",
+      sourceEntity: "consultation",
+      sourceId: consultation.id,
+      generatedBy: c.var.actor.userId,
+      path: `inline://consulta-${consultation.id}.pdf`,
+      sizeBytes: pdfBytes.length,
+    }
+  );
   await writeAudit(c.var.db, {
     organizationId: c.var.actor.organizationId,
     actorId: c.var.actor.userId,
     action: "document.export",
     targetEntity: "document_export",
-    targetId: consultation.id,
+    targetId: exportRow?.id ?? consultation.id,
     ip: c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip"),
     userAgent: c.req.header("user-agent"),
   });
@@ -511,6 +523,139 @@ app.post("/consultations/:id/export/pdf", requirePermission(Permission.CONSULTAT
     },
   });
 });
+
+app.get("/document-exports", requirePermission(Permission.CONSULTATION_READ), async (c) => {
+  const exportsList = await documentExportsRepo.listDocumentExports(
+    c.var.db,
+    c.var.actor.organizationId
+  );
+  return c.json({ data: exportsList });
+});
+
+app.post(
+  "/consultations/:id/prescriptions/export/pdf",
+  requirePermission(Permission.CONSULTATION_READ),
+  async (c) => {
+    const consultation = await consultationsRepo.getConsultation(
+      c.var.db,
+      c.var.actor.organizationId,
+      c.req.param("id")
+    );
+    if (!consultation) return c.json({ error: "not_found" }, 404);
+
+    const [patient] = await c.var.db
+      .select()
+      .from(patients)
+      .where(
+        and(
+          eq(patients.id, consultation.patientId),
+          eq(patients.organizationId, c.var.actor.organizationId)
+        )
+      );
+
+    const prescriptions = await consultationsRepo.listPrescriptions(
+      c.var.db,
+      c.var.actor.organizationId,
+      consultation.id
+    );
+
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([595, 842]);
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const patientName = patient ? `${patient.firstName} ${patient.lastName}` : "Paciente";
+    const dateStr = new Date(consultation.startedAt).toLocaleDateString("es-ES");
+
+    page.setFont(boldFont);
+    page.drawText(`Receta Médica — ${patientName}`, { x: 50, y: 800 });
+    page.setFont(font);
+    page.drawText(`Fecha: ${dateStr}`, { x: 50, y: 775 });
+    page.drawText(`Consulta ID: ${consultation.id}`, { x: 50, y: 755 });
+    page.drawText(`Médico ID: ${consultation.physicianId}`, { x: 50, y: 735 });
+
+    let yPosition = 695;
+    if (prescriptions.length === 0) {
+      page.drawText("Sin prescripciones registradas.", { x: 50, y: yPosition });
+    } else {
+      for (const rx of prescriptions) {
+        if (yPosition < 80) break;
+        page.setFont(boldFont);
+        page.drawText(`• ${rx.medicationName}`, { x: 50, y: yPosition });
+        page.setFont(font);
+        const details = [rx.strength, rx.dose, rx.frequency, rx.duration].filter(Boolean).join(" — ");
+        page.drawText(details || "—", { x: 64, y: yPosition - 16, maxWidth: 480 });
+        yPosition -= 42;
+      }
+    }
+
+    const pdfBytes = await pdfDoc.save();
+    const exportRow = await documentExportsRepo.createDocumentExport(
+      c.var.db,
+      c.var.actor.organizationId,
+      {
+        type: "prescription",
+        sourceEntity: "consultation",
+        sourceId: consultation.id,
+        generatedBy: c.var.actor.userId,
+        path: `inline://receta-${consultation.id}.pdf`,
+        sizeBytes: pdfBytes.length,
+      }
+    );
+
+    await writeAudit(c.var.db, {
+      organizationId: c.var.actor.organizationId,
+      actorId: c.var.actor.userId,
+      action: "document.export",
+      targetEntity: "document_export",
+      targetId: exportRow?.id ?? consultation.id,
+      summary: `Receta PDF (${prescriptions.length} prescripciones)`,
+      ip: c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip"),
+      userAgent: c.req.header("user-agent"),
+    });
+
+    return new Response(Buffer.from(pdfBytes), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `inline; filename="receta-${consultation.id}.pdf"`,
+      },
+    });
+  }
+);
+
+app.post(
+  "/appointments/:id/remind",
+  requirePermission(Permission.APPOINTMENT_WRITE),
+  async (c) => {
+    const appointment = await appointmentsRepo.getAppointment(
+      c.var.db,
+      c.var.actor.organizationId,
+      c.req.param("id")
+    );
+    if (!appointment) return c.json({ error: "not_found" }, 404);
+
+    await writeAudit(c.var.db, {
+      organizationId: c.var.actor.organizationId,
+      actorId: c.var.actor.userId,
+      action: "appointment.remind",
+      targetEntity: "appointment",
+      targetId: appointment.id,
+      summary: "Email reminder stub triggered",
+      ip: c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip"),
+      userAgent: c.req.header("user-agent"),
+    });
+
+    return c.json({
+      data: {
+        appointmentId: appointment.id,
+        status: "stub_sent",
+        channel: "email_stub",
+        startDate: appointment.startDate,
+      },
+    });
+  }
+);
 
 // ---- Attachments (Phase 8: Documents with Supabase Storage) ----
 
