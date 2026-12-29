@@ -41,7 +41,7 @@ board es el plan de trabajo (incluye investigación y no-código).
 | 08 | M15 completion: export de prescripción + persistir `document_exports` + listado descargable | `.specs/domain-model.md` | `feat/phase9-10-a11y` | ✅ Done (`POST /consultations/:id/prescriptions/export/pdf` + `document_exports` + `GET /document-exports`) | #33 |
 | 09 | M14 leftovers: reminders (stub email) + link cita → consulta | `.specs/roadmap.md` (Phase 3) | `feat/m14-appointment-consultation-link` | ✅ Done (reminder stub `#34` + botón Iniciar consulta en cita) | — |
 | 10 | M16 completion: audit login / failed-login / logout (hooks Better Auth) | `.specs/security-hipaa.md` | `feat/m14-m15-exports-reminders` | ✅ Done (`auth.login`, `auth.logout` en `audit_logs` + warning sanitizado en failed login) | #34 |
-| 11 | Admin de roles: endpoint `user:manage` (cambio de rol) + UI | `.specs/security-hipaa.md` | `feat/admin-user-roles` | 🔄 In Progress (`GET /users` + `PATCH /users/:id/role` + audit ✅; falta UI) | — |
+| 11 | Admin de roles: endpoint `user:manage` (cambio de rol) + UI | `.specs/security-hipaa.md` | `feat/admin-roles-ui` | ✅ Done (API `#36` + UI en `/settings`) | — |
 | 12 | M17 AI package (stub provider, agents, accept/edit/reject) | `.specs/roadmap.md` (Phase 2) | — | ⏸️ Blocked (decisión: pausado) | — |
 | 13 | M7 GraphQL: análisis decidir seguir o dejar REST (unpark vs permanente) | `docs/how-to/graphql-known-issue.md` | — | 📋 Backlog (research) | — |
 
