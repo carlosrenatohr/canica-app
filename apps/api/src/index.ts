@@ -76,18 +76,83 @@ function orgId(c: { var: { actor: { organizationId: string; role: string } } }):
 }
 
 app.all("/api/auth/*", async (c) => {
+  const path = c.req.path;
+  const isSignIn = path.endsWith("/sign-in/email") && c.req.method === "POST";
+  const isSignOut = path.endsWith("/sign-out") && c.req.method === "POST";
+  let preLogoutActor: { userId: string; organizationId: string } | null = null;
+
+  if (isSignOut) {
+    try {
+      const session = await c.var.auth.api.getSession({ headers: c.req.raw.headers });
+      const user = session?.user as { id?: string; organizationId?: string } | undefined;
+      if (user?.id && user?.organizationId) {
+        preLogoutActor = { userId: user.id, organizationId: user.organizationId };
+      }
+    } catch {
+      // ignore session lookup failure during logout audit
+    }
+  }
+
+  let response: Response;
   try {
-    return await c.var.auth.handler(c.req.raw);
+    response = await c.var.auth.handler(c.req.raw);
   } catch (e: any) {
     console.error("AUTH try-1 failed:", e?.message ?? e);
     await new Promise((r) => setTimeout(r, 300));
     try {
-      return await c.var.auth.handler(c.req.raw);
+      response = await c.var.auth.handler(c.req.raw);
     } catch (e2: any) {
       console.error("AUTH try-2 failed:", e2?.message ?? e2);
       throw e2;
     }
   }
+
+  const ip = c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip");
+  const userAgent = c.req.header("user-agent");
+
+  if (isSignIn) {
+    if (response.ok) {
+      try {
+        const cloned = await response.clone().json() as {
+          user?: { id?: string; organizationId?: string };
+        };
+        if (cloned?.user?.id && cloned?.user?.organizationId) {
+          await writeAudit(c.var.db, {
+            organizationId: cloned.user.organizationId,
+            actorId: cloned.user.id,
+            action: "auth.login",
+            targetEntity: "session",
+            targetId: cloned.user.id,
+            ip,
+            userAgent,
+          });
+        }
+      } catch {
+        // ignore audit parse/write error so login succeeds
+      }
+    } else if (response.status >= 400) {
+      console.warn(
+        "AUTH_FAILED_LOGIN",
+        JSON.stringify({ status: response.status, ip: ip ?? "unknown" })
+      );
+    }
+  } else if (isSignOut && response.ok && preLogoutActor) {
+    try {
+      await writeAudit(c.var.db, {
+        organizationId: preLogoutActor.organizationId,
+        actorId: preLogoutActor.userId,
+        action: "auth.logout",
+        targetEntity: "session",
+        targetId: preLogoutActor.userId,
+        ip,
+        userAgent,
+      });
+    } catch {
+      // ignore audit write error so logout succeeds
+    }
+  }
+
+  return response;
 });
 
 app.get("/health", (c) => c.json({ ok: true, service: "canica-api" }));
