@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { getRoleLabel } from "@/lib/roles";
 import { type ThemePreference } from "@/lib/theme";
 import { useTheme } from "@/components/layout/theme-provider";
+import { UserRolesSection } from "@/components/settings/user-roles-section";
 
 const themeOptions: {
   value: ThemePreference;
@@ -25,7 +26,7 @@ export default function SettingsPage() {
   const { preference, setPreference } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const user = session?.user as
-    | { name?: string | null; email?: string | null; role?: string }
+    | { id?: string; name?: string | null; email?: string | null; role?: string }
     | undefined;
 
   const signOut = async () => {
@@ -40,7 +41,7 @@ export default function SettingsPage() {
         <p className="text-small font-medium text-primary">Cuenta</p>
         <h1 className="mt-1 text-h1 text-text">Configuración</h1>
         <p className="mt-2 max-w-2xl text-small text-muted">
-          Administra tu apariencia y revisa la información de tu sesión. Las opciones de organización se mantienen fuera de esta pantalla hasta contar con un contrato real.
+          Administra tu apariencia, revisa tu sesión y gestiona los roles de acceso si cuentas con permisos de administración.
         </p>
       </header>
 
@@ -113,6 +114,8 @@ export default function SettingsPage() {
           })}
         </div>
       </section>
+
+      <UserRolesSection currentUserId={user?.id} currentUserRole={user?.role} />
 
       <section className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-danger/30 bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
