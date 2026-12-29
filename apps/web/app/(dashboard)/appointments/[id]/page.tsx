@@ -523,11 +523,24 @@ export default function AppointmentDetailPage({
           </CardHeader>
           <CardContent>
             {consultationState === "empty" && (
-              <EmptyState
-                title="Sin consulta vinculada"
-                description="Esta cita todavía no tiene una consulta asociada."
-                icon={<FileText className="h-7 w-7" aria-hidden="true" />}
-              />
+              <div className="space-y-4">
+                <EmptyState
+                  title="Sin consulta vinculada"
+                  description="Esta cita todavía no tiene una consulta asociada."
+                  icon={<FileText className="h-7 w-7" aria-hidden="true" />}
+                />
+                {patient && (
+                  <div className="flex justify-center">
+                    <Button asChild size="sm">
+                      <Link
+                        href={`/patients/${patient.id}/consultations/new?appointmentId=${appointment.id}`}
+                      >
+                        Iniciar consulta
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
             )}
             {consultationState === "available" && consultation && (
               <div className="space-y-3">
